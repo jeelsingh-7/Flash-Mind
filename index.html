@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neon">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Flash Mind - a neon memory game. Watch the colours, repeat the pattern, beat your best score.">
+    <title>Flash Mind | Memory Game</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+    <div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span>Flash Mind</span>
+        </div>
+        <div class="tools">
+            <label class="select-wrap">
+                <span class="sr-only">Theme</span>
+                <select id="themeSelect" aria-label="Choose theme">
+                    <option value="classic">Classic</option>
+                    <option value="neon">Neon</option>
+                    <option value="dark">Dark</option>
+                    <option value="galaxy">Galaxy</option>
+                </select>
+            </label>
+            <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true"
+                aria-label="Toggle sound">🔊</button>
+        </div>
+    </header>
+
+    <main class="app">
+
+        <!-- HOME -->
+        <section class="screen active" id="homeScreen" aria-label="Home">
+            <div class="hero panel">
+                <h1>Flash Mind</h1>
+                <h2 id="homeHint">Press any key to start</h2>
+                <p class="lead">Watch the colours light up, then repeat the pattern from memory. Every level adds one
+                    more step.</p>
+
+                <div class="choice-group">
+                    <p class="choice-title">Difficulty</p>
+                    <div class="chips" id="diffChips">
+                        <button type="button" class="chip" data-diff="easy" aria-pressed="false">Easy</button>
+                        <button type="button" class="chip" data-diff="medium" aria-pressed="true">Medium</button>
+                        <button type="button" class="chip" data-diff="hard" aria-pressed="false">Hard</button>
+                    </div>
+                </div>
+
+                <div class="choice-group">
+                    <p class="choice-title">Game mode</p>
+                    <div class="chips" id="modeChips">
+                        <button type="button" class="chip" data-mode="classic" aria-pressed="true">Classic</button>
+                        <button type="button" class="chip" data-mode="time" aria-pressed="false">Time Challenge</button>
+                    </div>
+                </div>
+
+                <button class="start-btn" id="startBtn" type="button">START GAME</button>
+            </div>
+
+            <div class="info-grid">
+                <article class="panel">
+                    <h3>How to play</h3>
+                    <ol class="steps">
+                        <li>Press Start and watch the colours flash.</li>
+                        <li>Repeat the same order by tapping the pads, or press keys 1 to 4.</li>
+                        <li>Each round adds a new colour to the pattern.</li>
+                        <li>One wrong tap ends the game. In Time Challenge, so does running out of time.</li>
+                        <li>Press P to pause.</li>
+                    </ol>
+                </article>
+
+                <article class="panel">
+                    <h3>Top 10 leaderboard</h3>
+                    <ol class="board" id="leaderboard"></ol>
+                </article>
+
+                <article class="panel">
+                    <h3>Achievements</h3>
+                    <ul class="badges" id="badges"></ul>
+                </article>
+            </div>
+        </section>
+
+        <!-- GAME -->
+        <section class="screen" id="gameScreen" aria-label="Game">
+            <div class="stats">
+                <div class="stat"><span class="stat-icon" aria-hidden="true">🎯</span>
+                    <div><small>Level</small><strong id="levelVal">0</strong></div>
+                </div>
+                <div class="stat"><span class="stat-icon" aria-hidden="true">⭐</span>
+                    <div><small>Score</small><strong id="scoreVal">0</strong></div>
+                </div>
+                <div class="stat"><span class="stat-icon" aria-hidden="true">🏆</span>
+                    <div><small>Highest score</small><strong id="highVal">0</strong></div>
+                </div>
+                <div class="stat"><span class="stat-icon" aria-hidden="true">🎮</span>
+                    <div><small>Mode</small><strong id="modeVal">Medium</strong></div>
+                </div>
+            </div>
+
+            <div class="progress-wrap">
+                <div class="progress-label"><span id="statusText">Get ready...</span><span id="progressText">0 /
+                        0</span></div>
+                <div class="bar">
+                    <div class="bar-fill" id="progressFill"></div>
+                </div>
+                <div class="timer" id="timerWrap" hidden>
+                    <div class="progress-label"><span>Time left</span><span id="timerText">0.0s</span></div>
+                    <div class="bar timer-bar">
+                        <div class="bar-fill" id="timerFill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pad locked" id="pad">
+                <button class="btn red" type="button" id="red" aria-label="Red, key 1">1</button>
+                <button class="btn yellow" type="button" id="yellow" aria-label="Yellow, key 2">2</button>
+                <button class="btn green" type="button" id="green" aria-label="Green, key 3">3</button>
+                <button class="btn purple" type="button" id="purple" aria-label="Purple, key 4">4</button>
+            </div>
+
+            <div class="controls">
+                <button class="ghost-btn" id="pauseBtn" type="button">⏸ Pause</button>
+                <button class="ghost-btn" id="quitBtn" type="button">Quit to home</button>
+            </div>
+        </section>
+
+        <!-- GAME OVER -->
+        <section class="screen" id="overScreen" aria-label="Game over">
+            <div class="panel over-card">
+                <h2 class="over-title">Game Over</h2>
+                <p class="over-reason" id="overReason">Wrong colour.</p>
+                <p class="new-high" id="newHigh" hidden>🎉 New high score!</p>
+                <div class="over-stats">
+                    <div><small>Final score</small><strong id="finalScore">0</strong></div>
+                    <div><small>Highest score</small><strong id="finalHigh">0</strong></div>
+                    <div><small>Levels cleared</small><strong id="finalLevel">0</strong></div>
+                </div>
+                <p class="rank" id="rankText"></p>
+                <div class="over-actions">
+                    <button class="start-btn small" id="againBtn" type="button">Play Again</button>
+                    <button class="ghost-btn" id="homeBtn" type="button">Back to Home</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- PAUSE -->
+    <div class="overlay" id="pauseOverlay" hidden>
+        <div class="panel pause-card">
+            <h2>Paused</h2>
+            <p>Your progress is safe. Resume whenever you are ready.</p>
+            <div class="over-actions">
+                <button class="start-btn small" id="resumeBtn" type="button">Resume</button>
+                <button class="ghost-btn" id="pauseQuitBtn" type="button">Quit to home</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+
+    <script src="./app.js"></script>
+</body>
+
+</html>

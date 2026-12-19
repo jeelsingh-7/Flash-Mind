@@ -1,0 +1,1028 @@
+/* =====================================================
+   Flash Mind - Stylesheet
+   Sections: 1 Themes, 2 Basics, 3 Top bar, 4 Screens,
+   5 Home, 6 Game, 7 Game over, 8 Messages,
+   9 Animations, 10 Responsive
+   ===================================================== */
+
+
+/* ---------- 1. THEMES ----------
+   Each theme only changes these variables.
+   The theme name is set in JavaScript: <html data-theme="neon"> */
+:root {
+    --bg: #0B1020;
+    /* dark navy background */
+    --panel: rgba(255, 255, 255, 0.06);
+    /* card background */
+    --border: rgba(255, 255, 255, 0.12);
+    --text: #eaf0ff;
+    --muted: #8f9bc2;
+    --red: #ff2e63;
+    --yellow: #ffe14d;
+    --green: #2bff88;
+    --purple: #b44dff;
+    --accent: #00e5ff;
+    --glow: 26px;
+    /* how big the glow is */
+    --orb: 0.35;
+    /* how visible the background blobs are */
+    --btn-text: #0B1020;
+}
+
+[data-theme="classic"] {
+    --bg: #eef1f8;
+    --panel: rgba(255, 255, 255, 0.85);
+    --border: rgba(20, 30, 60, 0.15);
+    --text: #1b2238;
+    --muted: #5b6482;
+    --red: #e53935;
+    --yellow: #fdd835;
+    --green: #2e9e4f;
+    --purple: #7b3fb3;
+    --accent: #3b5bdb;
+    --glow: 4px;
+    --orb: 0.12;
+    --btn-text: #ffffff;
+}
+
+[data-theme="dark"] {
+    --bg: #050608;
+    --panel: rgba(255, 255, 255, 0.04);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #dfe3ee;
+    --muted: #7d8398;
+    --red: #d94452;
+    --yellow: #d9b83f;
+    --green: #3fae6b;
+    --purple: #8a58c9;
+    --accent: #7c8cff;
+    --glow: 10px;
+    --orb: 0.08;
+}
+
+[data-theme="galaxy"] {
+    --bg: #0a0620;
+    --panel: rgba(160, 120, 255, 0.1);
+    --border: rgba(190, 160, 255, 0.2);
+    --text: #f1eaff;
+    --muted: #a79bd1;
+    --red: #ff5c8a;
+    --yellow: #ffd36b;
+    --green: #5dffc4;
+    --purple: #c07bff;
+    --accent: #8f7bff;
+    --glow: 30px;
+    --orb: 0.5;
+}
+
+
+/* ---------- 2. BASICS ---------- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    text-align: center;
+    overflow-x: hidden;
+    transition: background-color 0.4s, color 0.4s;
+}
+
+/* Galaxy theme gets a purple glow and a few stars */
+[data-theme="galaxy"] body {
+    background:
+        radial-gradient(2px 2px at 12% 20%, white, transparent),
+        radial-gradient(2px 2px at 70% 15%, white, transparent),
+        radial-gradient(2px 2px at 40% 70%, #dcd0ff, transparent),
+        radial-gradient(2px 2px at 85% 60%, white, transparent),
+        radial-gradient(ellipse at 50% 0%, #2b1269, var(--bg) 60%);
+}
+
+button,
+select {
+    font-family: inherit;
+    font-size: 1rem;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    background: none;
+    touch-action: manipulation;
+}
+
+/* Keyboard focus outline */
+:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* Hides text visually but keeps it for screen readers */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+}
+
+/* Makes the "hidden" attribute always work */
+[hidden] {
+    display: none !important;
+}
+
+/* Soft glowing blobs in the background */
+.bg-orbs {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.bg-orbs span {
+    position: absolute;
+    width: 45vmax;
+    height: 45vmax;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: var(--orb);
+    animation: drift 18s ease-in-out infinite alternate;
+}
+
+.bg-orbs span:nth-child(1) {
+    background: var(--purple);
+    top: -20vmax;
+    left: -15vmax;
+}
+
+.bg-orbs span:nth-child(2) {
+    background: var(--accent);
+    bottom: -22vmax;
+    right: -14vmax;
+    animation-delay: -6s;
+}
+
+.bg-orbs span:nth-child(3) {
+    background: var(--red);
+    width: 28vmax;
+    height: 28vmax;
+    top: 40%;
+    left: 55%;
+    animation-delay: -11s;
+}
+
+/* Effects used by JavaScript when the game ends */
+body.shake {
+    animation: shake 0.5s;
+}
+
+body.flash-red::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 30, 60, 0.28);
+    pointer-events: none;
+    z-index: 50;
+    animation: fadeOut 0.5s forwards;
+}
+
+
+/* ---------- 3. TOP BAR ---------- */
+.topbar {
+    position: relative;
+    z-index: 5;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+/* The four small coloured squares next to the logo text */
+.brand-dots {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    width: 26px;
+}
+
+.brand-dots i {
+    display: block;
+    height: 11px;
+    border-radius: 4px;
+}
+
+.brand-dots i:nth-child(1) {
+    background: var(--red);
+}
+
+.brand-dots i:nth-child(2) {
+    background: var(--yellow);
+}
+
+.brand-dots i:nth-child(3) {
+    background: var(--green);
+}
+
+.brand-dots i:nth-child(4) {
+    background: var(--purple);
+}
+
+.tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.select-wrap select,
+.icon-btn {
+    min-height: 44px;
+    padding: 10px 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: 0.25s;
+}
+
+.select-wrap select option {
+    color: #111;
+}
+
+.icon-btn {
+    width: 46px;
+    padding: 0;
+    font-size: 1.15rem;
+}
+
+.icon-btn:hover,
+.select-wrap select:hover {
+    border-color: var(--accent);
+}
+
+.icon-btn:active {
+    transform: scale(0.92);
+}
+
+.app {
+    position: relative;
+    z-index: 2;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 8px 20px 50px;
+}
+
+
+/* ---------- 4. SCREENS ---------- */
+/* Only the screen with the class "active" is shown */
+.screen {
+    display: none;
+}
+
+.screen.active {
+    display: block;
+    animation: screenIn 0.5s ease;
+}
+
+/* Reusable glass-style card */
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 26px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+}
+
+
+/* ---------- 5. HOME SCREEN ---------- */
+.hero {
+    max-width: 720px;
+    margin: 10px auto 26px;
+    padding: 40px 26px;
+}
+
+/* Title with a moving rainbow colour */
+h1 {
+    font-size: clamp(2.6rem, 9vw, 4.6rem);
+    font-weight: 900;
+    line-height: 1.1;
+    background: linear-gradient(90deg, var(--red), var(--yellow), var(--green), var(--purple), var(--red));
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: rainbow 6s linear infinite;
+}
+
+.hero h2 {
+    margin-top: 10px;
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--muted);
+    animation: blink 2.4s ease-in-out infinite;
+}
+
+.lead {
+    max-width: 52ch;
+    margin: 18px auto 24px;
+    line-height: 1.6;
+}
+
+.choice-group {
+    margin-bottom: 18px;
+}
+
+.choice-title {
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+/* Difficulty and mode buttons */
+.chip {
+    min-height: 46px;
+    padding: 10px 22px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-weight: 600;
+    transition: 0.25s;
+}
+
+.chip:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+}
+
+/* The selected one (JavaScript sets aria-pressed="true") */
+.chip[aria-pressed="true"] {
+    color: white;
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    box-shadow: 0 0 18px var(--accent);
+}
+
+/* Big START GAME button */
+.start-btn {
+    margin-top: 12px;
+    min-height: 64px;
+    padding: 16px 52px;
+    border-radius: 18px;
+    font-size: 1.3rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: white;
+    background: linear-gradient(135deg, var(--red), var(--purple));
+    box-shadow: 0 0 var(--glow) var(--purple);
+    animation: glowPulse 2.2s ease-in-out infinite;
+    transition: transform 0.2s;
+}
+
+.start-btn:hover {
+    transform: translateY(-3px) scale(1.04);
+}
+
+.start-btn:active {
+    transform: scale(0.96);
+}
+
+.start-btn.small {
+    min-height: 52px;
+    margin-top: 0;
+    padding: 14px 34px;
+    font-size: 1.05rem;
+    letter-spacing: 1px;
+}
+
+/* Normal secondary button */
+.ghost-btn {
+    min-height: 48px;
+    padding: 12px 24px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    font-weight: 600;
+    transition: 0.25s;
+}
+
+.ghost-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 0 14px var(--accent);
+}
+
+.ghost-btn:active {
+    transform: scale(0.95);
+}
+
+/* Three cards under the hero: instructions, leaderboard, badges */
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    text-align: left;
+}
+
+.info-grid h3 {
+    margin-bottom: 14px;
+    font-size: 1.1rem;
+}
+
+.steps {
+    padding-left: 20px;
+    line-height: 1.7;
+    color: var(--muted);
+}
+
+/* Leaderboard: the rank number is added automatically with a CSS counter */
+.board {
+    list-style: none;
+    counter-reset: rank;
+}
+
+.board li {
+    counter-increment: rank;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.92rem;
+}
+
+.board li::before {
+    content: counter(rank);
+    width: 24px;
+    font-weight: 800;
+    color: var(--yellow);
+}
+
+.board li:nth-child(n+4)::before {
+    color: var(--muted);
+}
+
+.board .who {
+    flex: 1;
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.board .pts {
+    font-weight: 800;
+}
+
+/* Message shown when there are no scores yet */
+.board .empty {
+    display: block;
+    border: none;
+    color: var(--muted);
+}
+
+.board .empty::before {
+    content: none;
+}
+
+/* Badges: locked ones are grey, unlocked ones are bright */
+.badges {
+    list-style: none;
+    display: grid;
+    gap: 10px;
+}
+
+.badges li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    opacity: 0.45;
+    filter: grayscale(1);
+    transition: 0.4s;
+}
+
+.badges li.unlocked {
+    opacity: 1;
+    filter: none;
+    border-color: var(--yellow);
+    box-shadow: 0 0 14px rgba(255, 225, 77, 0.35);
+}
+
+.badges .ico {
+    font-size: 1.6rem;
+}
+
+.badges small {
+    display: block;
+    color: var(--muted);
+}
+
+
+/* ---------- 6. GAME SCREEN ---------- */
+/* Dashboard cards: level, score, high score, mode */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin: 6px 0 20px;
+}
+
+.stat {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    text-align: left;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+}
+
+.stat-icon {
+    font-size: 1.6rem;
+    animation: floaty 3s ease-in-out infinite;
+}
+
+.stat small {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--muted);
+}
+
+.stat strong {
+    font-size: 1.4rem;
+}
+
+/* Small pop when a number changes (class added by JavaScript) */
+.stat strong.bump {
+    animation: bump 0.4s;
+}
+
+/* Progress bar and timer bar */
+.progress-wrap {
+    max-width: 520px;
+    margin: 0 auto 24px;
+}
+
+.progress-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+#statusText {
+    font-weight: 600;
+    color: var(--text);
+}
+
+.bar {
+    height: 10px;
+    overflow: hidden;
+    background: rgba(128, 128, 160, 0.25);
+    border-radius: 99px;
+}
+
+.bar-fill {
+    width: 0;
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--green), var(--accent));
+    transition: width 0.3s ease;
+}
+
+.timer {
+    margin-top: 14px;
+}
+
+.timer-bar .bar-fill {
+    width: 100%;
+    background: linear-gradient(90deg, var(--yellow), var(--red));
+    transition: none;
+}
+
+/* Timer text turns red when time is almost over */
+.timer.low #timerText {
+    color: var(--red);
+    font-weight: 800;
+}
+
+/* The 2 x 2 grid of colour buttons */
+.pad {
+    --size: min(42vw, 210px);
+    /* button size: bigger on desktop, smaller on phones */
+    display: grid;
+    grid-template-columns: repeat(2, var(--size));
+    justify-content: center;
+    gap: 18px;
+    margin: 0 auto 26px;
+}
+
+.btn {
+    --c: var(--red);
+    /* each colour class below changes this */
+    width: var(--size);
+    height: var(--size);
+    border-radius: 26%;
+    border: 4px solid rgba(0, 0, 0, 0.35);
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--btn-text);
+    /* a light shine on top of the main colour */
+    background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.45), transparent 60%), var(--c);
+    box-shadow: 0 0 calc(var(--glow) / 2) var(--c);
+    opacity: 0.72;
+    transition: transform 0.15s, opacity 0.2s, box-shadow 0.2s;
+}
+
+.btn.red {
+    --c: var(--red);
+}
+
+.btn.yellow {
+    --c: var(--yellow);
+}
+
+.btn.green {
+    --c: var(--green);
+}
+
+.btn.purple {
+    --c: var(--purple);
+}
+
+/* Hover and click effects only work when it is the player's turn */
+.pad:not(.locked) .btn:hover {
+    opacity: 1;
+    transform: translateY(-4px);
+}
+
+.pad:not(.locked) .btn:active {
+    transform: scale(0.94);
+}
+
+.pad.locked .btn {
+    cursor: not-allowed;
+}
+
+/* Computer flash (same class name as your original code) */
+.btn.flash {
+    opacity: 1;
+    transform: scale(1.07);
+    border-color: white;
+    background: radial-gradient(circle at 50% 40%, white, var(--c));
+    box-shadow: 0 0 calc(var(--glow) * 2) var(--c), 0 0 12px white;
+}
+
+/* Player click flash (same class name as your original code) */
+.btn.userFlash {
+    opacity: 1;
+    transform: scale(0.93);
+    border-color: gold;
+    box-shadow: 0 0 calc(var(--glow) * 1.5) var(--c), inset 0 0 18px rgba(255, 255, 255, 0.6);
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+
+/* ---------- 7. GAME OVER AND PAUSE ---------- */
+.over-card,
+.pause-card {
+    max-width: 560px;
+    margin: 20px auto;
+    padding: 38px 26px;
+}
+
+/* The card pops in when the game over screen appears */
+#overScreen.active .over-card {
+    animation: popIn 0.7s ease;
+}
+
+.over-title {
+    font-size: clamp(2.2rem, 8vw, 3.4rem);
+    font-weight: 900;
+    color: var(--red);
+    text-shadow: 0 0 var(--glow) var(--red);
+    animation: flicker 2.5s infinite;
+}
+
+.over-reason {
+    margin: 8px 0 14px;
+    color: var(--muted);
+}
+
+.new-high {
+    display: inline-block;
+    margin-bottom: 14px;
+    padding: 8px 18px;
+    border-radius: 99px;
+    font-weight: 800;
+    color: #1a1400;
+    background: linear-gradient(90deg, var(--yellow), #ffb347);
+    animation: glowPulse 1.6s infinite;
+}
+
+.over-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.over-stats div {
+    padding: 14px 8px;
+    background: rgba(128, 128, 160, 0.15);
+    border-radius: 16px;
+}
+
+.over-stats small {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.78rem;
+    color: var(--muted);
+}
+
+.over-stats strong {
+    font-size: 1.7rem;
+}
+
+.rank {
+    min-height: 1.4em;
+    margin-bottom: 20px;
+    color: var(--muted);
+}
+
+.over-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.pause-card h2 {
+    margin-bottom: 8px;
+    font-size: 2rem;
+}
+
+.pause-card p {
+    margin-bottom: 22px;
+    color: var(--muted);
+}
+
+/* Dark layer that covers the page when paused */
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(5, 8, 20, 0.75);
+    backdrop-filter: blur(6px);
+    animation: fadeIn 0.3s;
+}
+
+
+/* ---------- 8. MESSAGES (toasts) ---------- */
+.toasts {
+    position: fixed;
+    top: 74px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 60;
+    display: grid;
+    gap: 10px;
+    width: min(92vw, 380px);
+    pointer-events: none;
+}
+
+.toast {
+    padding: 12px 18px;
+    background: rgba(15, 20, 40, 0.95);
+    color: white;
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    font-weight: 600;
+    box-shadow: 0 0 16px var(--accent);
+    animation: toastIn 0.35s ease, toastOut 0.4s ease 2.6s forwards;
+}
+
+.toast.good {
+    border-color: var(--green);
+    box-shadow: 0 0 16px var(--green);
+}
+
+.toast.bad {
+    border-color: var(--red);
+    box-shadow: 0 0 16px var(--red);
+}
+
+.toast.gold {
+    border-color: var(--yellow);
+    box-shadow: 0 0 16px var(--yellow);
+}
+
+
+/* ---------- 9. ANIMATIONS ---------- */
+@keyframes screenIn {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes rainbow {
+    to {
+        background-position: 250% 0;
+    }
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0.45;
+    }
+}
+
+@keyframes glowPulse {
+    50% {
+        box-shadow: 0 0 calc(var(--glow) * 2) var(--purple);
+    }
+}
+
+@keyframes drift {
+    to {
+        transform: translate(8vmax, 6vmax) scale(1.15);
+    }
+}
+
+@keyframes floaty {
+    50% {
+        transform: translateY(-4px);
+    }
+}
+
+@keyframes bump {
+    50% {
+        transform: scale(1.35);
+        color: var(--yellow);
+    }
+}
+
+@keyframes popIn {
+    from {
+        opacity: 0;
+        transform: scale(0.6) rotate(-4deg);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes flicker {
+
+    0%,
+    92%,
+    100% {
+        opacity: 1;
+    }
+
+    94% {
+        opacity: 0.5;
+    }
+
+    96% {
+        opacity: 1;
+    }
+
+    98% {
+        opacity: 0.6;
+    }
+}
+
+@keyframes shake {
+    20% {
+        transform: translateX(-12px);
+    }
+
+    40% {
+        transform: translateX(10px);
+    }
+
+    60% {
+        transform: translateX(-7px);
+    }
+
+    80% {
+        transform: translateX(5px);
+    }
+}
+
+@keyframes fadeOut {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes toastIn {
+    from {
+        opacity: 0;
+        transform: translateY(-14px);
+    }
+}
+
+@keyframes toastOut {
+    to {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+}
+
+
+/* ---------- 10. RESPONSIVE (tablet and mobile) ---------- */
+@media (max-width: 900px) {
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .app {
+        padding: 4px 14px 40px;
+    }
+
+    .hero {
+        padding: 30px 16px;
+    }
+
+    .start-btn {
+        width: 100%;
+        padding: 16px 20px;
+    }
+
+    .over-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .stat strong {
+        font-size: 1.2rem;
+    }
+
+    .pad {
+        gap: 12px;
+    }
+}
+
+/* Respect people who turn off animations in their system settings */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
