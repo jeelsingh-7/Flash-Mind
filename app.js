@@ -297,18 +297,18 @@ function levelUp() {
     playSequence();
 }
 
-// Show the whole pattern to the player, one colour at a time
+// Flash only the NEW colour of this level (the player must remember the older ones)
 function playSequence() {
     sequenceId++;
     let myId = sequenceId;   // if this changes later, we stop (pause / quit / game over)
 
     canClick = false;
     lockButtons(true);
-    statusText.innerText = "Watch carefully...";
+    statusText.innerText = "Watch the new colour...";
 
     let settings = difficulties[difficulty];
     let gap = Math.max(settings.gap - level * 8, 250);
-    let i = 0;
+    let i = gameSeq.length - 1;     // start at the last (newest) colour only
 
     function showNext() {
         if (myId != sequenceId) {
@@ -489,7 +489,7 @@ function resumeGame() {
     } else if (userSeq.length == gameSeq.length && gameSeq.length > 0) {
         levelUp();                // level was already finished, go to the next one
     } else {
-        playSequence();           // show the pattern again
+        playSequence();           // flash the new colour again
     }
 }
 
